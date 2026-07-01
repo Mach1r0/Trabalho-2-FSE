@@ -131,6 +131,8 @@ O rádio ZigBee opera na faixa de 2,4 GHz (IEEE 802.15.4) com potência de trans
 
 A reprodução das funcionalidades principais do Philips Hue Motion Sensor com ESP32 é viável com os sensores disponíveis no laboratório. As funções core — detecção de movimento, medição de luminosidade, monitoramento de temperatura e notificação remota — são totalmente reproduzíveis. O protocolo ZigBee será substituído por Wi-Fi + MQTT, que é nativamente suportado pelo ESP32, embora com consumo energético maior.
 
+Diferente do movimento simples, o alerta sonoro (buzzer) só é disparado quando o sistema está em **modo segurança**, um estado alternado por um botão físico — reproduzindo o modo "Casa" (luz automática, sem alarme) e o modo "Ausente" (movimento = alarme) que o app Hue permite configurar.
+
 **Mapeamento de funcionalidades:**
 
 | Funcionalidade Hue Motion Sensor | Componente no ESP32 | Status |
@@ -140,8 +142,7 @@ A reprodução das funcionalidades principais do Philips Hue Motion Sensor com E
 | Monitoramento de temperatura | BMP280 (I2C) | ✅ Equivalente |
 | Notificação remota (ZigBee → Bridge) | Wi-Fi ESP32 + MQTT/HTTP | ✅ Conceitual |
 | Indicação de status | LED RGB | ✅ Adicional |
-| Display de leituras | OLED 0.98" (I2C) | ✅ Adicional |
-| Alerta sonoro (modo segurança) | Buzzer Ativo | ✅ Adicional |
+| Alerta sonoro (modo segurança) | Buzzer Ativo + botão de armar/desarmar | ✅ Adicional |
 | Mesh ZigBee | — | ❌ Sem rádio ZigBee dedicado |
 | Autonomia em bateria (~2 anos) | — | ❌ Requer alimentação USB/5V |
 | Configuração dinâmica via app | — | ❌ Thresholds fixos no firmware |
@@ -160,9 +161,10 @@ A reprodução das funcionalidades principais do Philips Hue Motion Sensor com E
 └──────────┘             │  +             │────────►│  Buzzer     │
 ┌──────────┐  I2C        │  Automação     │         └─────────────┘
 │  BMP280  │────────────►│                │
-└──────────┘             │                │         ┌─────────────┐
-                         │                │────────►│ OLED 0.98"  │
-                         └───────┬────────┘         └─────────────┘
+└──────────┘             │                │
+┌──────────┐  GPIO       │                │
+│Botão Seg.│────────────►│                │
+└──────────┘             └───────┬────────┘
                                  │ Wi-Fi
                                  ▼
                          ┌─────────────┐
@@ -173,34 +175,38 @@ A reprodução das funcionalidades principais do Philips Hue Motion Sensor com E
 ### 3.3 Lógica de Funcionamento
 
 ```
+Estado global:
+  modo_seguranca = false   // alternado pelo botão (like o modo "Ausente" do app Hue)
+
 Inicialização:
   - Configura pinos GPIO
-  - Inicializa I2C (BMP280 + OLED no mesmo barramento)
+  - Inicializa I2C (BMP280)
   - Conecta ao Wi-Fi (não bloqueante)
-  - OLED exibe: "Aguardando Wi-Fi..."
 
 Loop principal (a cada 500ms):
+  0. Lê botão de modo segurança (com debounce) → alterna modo_seguranca
   1. Lê PIR → estado digital (movimento / sem movimento)
   2. Lê LDR → valor ADC → nível de luminosidade
   3. Lê BMP280 → temperatura
 
   Se movimento detectado E luminosidade < threshold_escuro:
     → LED RGB → Branco (simula ativação da luz Hue)
-    → OLED: "MOVIMENTO — LUZ ATIVADA"
     → Envia MQTT: {event: "motion", lux: X, temp: Y, light_on: true}
     → Timer 60s: sem novo movimento → apaga LED
 
   Se movimento detectado E luminosidade >= threshold_escuro:
     → LED RGB → Azul pulsante
-    → OLED: "MOVIMENTO DETECTADO"
     → Envia MQTT: {event: "motion", lux: X, temp: Y, light_on: false}
 
   Senão (sem movimento):
     → LED RGB → Verde baixo (standby)
-    → OLED: exibe lux, temperatura, estado
+
+  Se modo_seguranca == true E movimento detectado:
+    → Buzzer → dispara alarme sonoro (independente do threshold de luz)
+    → Envia MQTT: {event: "security_alert", lux: X, temp: Y}
 
   Heartbeat a cada 30s:
-    → Envia MQTT: {event: "status", lux: X, temp: Y, motion: false}
+    → Envia MQTT: {event: "status", lux: X, temp: Y, motion: false, modo_seguranca: Z}
 ```
 
 ### 3.4 Pinagem ESP32
@@ -211,10 +217,9 @@ Loop principal (a cada 500ms):
 | LDR — analógico | GPIO34 (ADC) |
 | BMP280 SDA | GPIO21 (I2C) |
 | BMP280 SCL | GPIO22 (I2C) |
-| OLED SDA | GPIO21 (I2C, mesmo barramento) |
-| OLED SCL | GPIO22 (I2C, mesmo barramento) |
 | LED RGB — R / G / B | GPIO18 / GPIO19 / GPIO5 |
 | Buzzer Ativo | GPIO32 |
+| Botão Modo Segurança (armar/desarmar) | GPIO27 |
 
 ### 3.5 Limitações e Desafios Esperados
 
