@@ -19,7 +19,7 @@ O **Philips Hue Motion Sensor** é um sensor inteligente de presença e luminosi
 
 ![Philips Hue Motion Sensor — vista frontal](images/image.png)
 
-> Philips Hue Motion Sensor (modelo SML001) — vista frontal com a lente de Fresnel do sensor PIR e o LED de status.
+> Philips Hue Motion Sensor (modelo SML001) — vista frontal com a lente de Fresnel do sensor PIR e o LED de status. Fonte: teardown de Thomas, tom-it.nl, 2017 [2].
 
 ### 1.2 Funções Principais
 
@@ -43,17 +43,17 @@ O Philips Hue Motion Sensor é destinado a residências e escritórios que utili
 | Lente de Fresnel | Amplia o campo de detecção do PIR para 100° e 12 metros |
 | Fotodiodo / sensor de lux | Mede a luminosidade ambiente para ativar automações apenas no escuro |
 | Sensor de temperatura | Monitoramento térmico para uso nas regras de automação do Hue |
-| MCU ARM Cortex-M0+ | Processamento central, gerenciamento de energia e lógica de detecção |
+| MCU Atmel ATmega256RFR2 (AVR 8 bits + rádio ZigBee integrado) | Processamento central, gerenciamento de energia e lógica de detecção |
 | Rádio ZigBee IEEE 802.15.4 | Comunicação de baixo consumo com o Hue Bridge |
 | 2x pilhas AAA | Alimentação com autonomia de ~2 anos em standby de baixo consumo |
 
 ![Philips Hue Motion Sensor — compartimento de baterias](images/image%20copy.png)
 
-> Compartimento de baterias aberto, exibindo as 2 pilhas AAA Philips Alkaline e o mecanismo de fixação magnética da tampa traseira.
+> Compartimento de baterias aberto, exibindo as 2 pilhas AAA Philips Alkaline e o mecanismo de fixação magnética da tampa traseira. Fonte: teardown de Thomas, tom-it.nl, 2017 [2].
 
 ![Philips Hue Motion Sensor — desmontagem completa](images/image%20copy%202.png)
 
-> Componentes separados: corpo principal, anel de vedação plástico, tampa traseira com suporte de parede e as 2 pilhas AAA removidas.
+> Componentes separados: corpo principal, anel de vedação plástico, tampa traseira com suporte de parede e as 2 pilhas AAA removidas. Fonte: teardown de Thomas, tom-it.nl, 2017 [2].
 
 ### 1.5 Tecnologias de Comunicação e Controle
 
@@ -77,8 +77,8 @@ O Philips Hue Motion Sensor é destinado a residências e escritórios que utili
 │  │  PIR + Fresnel  │       │  ZigBee 3.0          │  │
 │  │  Sensor de Lux  │──────►│  (IEEE 802.15.4)     │──│──► Hue Bridge → App
 │  │  Temperatura    │  MCU  │  End Device          │  │
-│  └─────────────────┘  ARM  └──────────────────────┘  │
-│                       M0+  ┌──────────────────────┐  │
+│  └─────────────────┘  AVR  └──────────────────────┘  │
+│                       8bit  ┌──────────────────────┐  │
 │                            │  Gerenciamento de    │  │
 │                            │  Energia             │  │
 │                            │  2x AAA (~2 anos)    │  │
@@ -89,7 +89,7 @@ O Philips Hue Motion Sensor é destinado a residências e escritórios que utili
 
 ![PCB interna do Philips Hue Motion Sensor](images/image%20copy%203.png)
 
-> PCB principal exposta dentro da carcaça após remoção da tampa frontal, exibindo o layout dos componentes e os conectores das baterias.
+> PCB principal exposta dentro da carcaça após remoção da tampa frontal, exibindo o layout dos componentes e os conectores das baterias. Fonte: teardown de Thomas, tom-it.nl, 2017 [2].
 
 **Módulo de Sensoriamento:**
 
@@ -99,15 +99,15 @@ O sensor de luminosidade (fotodiodo) mede a intensidade de luz ambiente em lux. 
 
 ![PCB com test points identificados](images/image%20copy%204.png)
 
-> PCB principal com test points identificados na serigrafia: **TP_ALS_SDA** e **TP_ALS_SCL** (barramento I2C do sensor de luminosidade), **TP_PIR_INT** (interrupção do PIR), **TP_PIR_COVP_IN** (entrada de compensação do PIR), **TP_LED_N** (controle do LED de status) e **TP_VBAT** (tensão de bateria).
+> PCB principal com test points identificados na serigrafia: **TP_ALS_SDA** e **TP_ALS_SCL** (barramento I2C do sensor de luminosidade), **TP_PIR_INT** (interrupção do PIR), **TP_PIR_COVP_IN** (entrada de compensação do PIR), **TP_LED_N** (controle do LED de status) e **TP_VBAT** (tensão de bateria). Fonte: teardown de Thomas, tom-it.nl, 2017 [2].
 
 **Módulo de Processamento:**
 
-O MCU ARM Cortex-M0+ permanece em modo *deep sleep* a maior parte do tempo, acordando apenas por interrupção do PIR ou por temporização periódica para enviar heartbeat de status ao bridge. Esse ciclo de trabalho ultrabaixo é responsável pela autonomia de 2 anos com 2 pilhas AAA.
+O MCU Atmel ATmega256RFR2 — um AVR de 8 bits com rádio ZigBee 802.15.4 integrado no mesmo chip [2] — permanece em modo *deep sleep* a maior parte do tempo, acordando apenas por interrupção do PIR ou por temporização periódica para enviar heartbeat de status ao bridge. Esse ciclo de trabalho ultrabaixo é responsável pela autonomia de 2 anos com 2 pilhas AAA.
 
 ![PCB removida da carcaça — MCU e sensor PIR visíveis](images/image%20copy%205.png)
 
-> PCB removida da carcaça: ao centro, a lente do sensor PIR (domo branco); à esquerda, o MCU Atmel (chip quadrado); à direita, circuitos auxiliares de gerenciamento de energia e o rádio ZigBee.
+> PCB removida da carcaça: ao centro, a lente do sensor PIR (domo branco); à esquerda, o MCU Atmel ATmega256RFR2 (SoC com rádio ZigBee 802.15.4 integrado) e um flash serial de 4MB (25FU406C); à direita, circuitos auxiliares de gerenciamento de energia. Fonte: teardown de Thomas, tom-it.nl, 2017 [2].
 
 **Módulo de Conectividade:**
 
@@ -329,20 +329,22 @@ Loop principal (a cada 500ms):
 
 1. Signify. **Hue Motion Sensor Specifications**. Disponível em: https://www.philips-hue.com/en-us/p/hue-motion-sensor/046677473389
 
-2. Signify. **Philips Hue Developer Program — Sensor API**. Disponível em: https://developers.meethue.com/develop/hue-api/
+2. THOMAS. **Philips Hue motion sensor Teardown**. tom-it.nl, 20 jun. 2017. Disponível em: https://www.tom-it.nl/philips-hue-motion-sensor-teardown/ — fonte de todas as fotos de desmontagem (vista frontal, compartimento de baterias, componentes separados e PCB) utilizadas na Seção 1.
 
-3. Kumar, A.; Hancke, G. P. **An Energy-Efficient Smart Comfort Sensing System Based on the IEEE 1451 Standard for Green Buildings**. *IEEE Sensors Journal*, v. 14, n. 12, p. 4245–4252, 2014. DOI: 10.1109/JSEN.2014.2352601
+3. Signify. **Philips Hue Developer Program — Sensor API**. Disponível em: https://developers.meethue.com/develop/hue-api/
 
-4. Pandharipande, A.; Li, S. **Light-Harvesting Wireless Sensors for Indoor Lighting Control**. *IEEE Sensors Journal*, v. 13, n. 12, p. 4599–4606, 2013. DOI: 10.1109/JSEN.2013.2272073
+4. Kumar, A.; Hancke, G. P. **An Energy-Efficient Smart Comfort Sensing System Based on the IEEE 1451 Standard for Green Buildings**. *IEEE Sensors Journal*, v. 14, n. 12, p. 4245–4252, 2014. DOI: 10.1109/JSEN.2014.2352601
 
-5. Han, D.; Lim, J. **Smart Home Energy Management System Using IEEE 802.15.4 and ZigBee**. *IEEE Transactions on Consumer Electronics*, v. 56, n. 3, p. 1403–1410, 2010. DOI: 10.1109/TCE.2010.5606276
+5. Pandharipande, A.; Li, S. **Light-Harvesting Wireless Sensors for Indoor Lighting Control**. *IEEE Sensors Journal*, v. 13, n. 12, p. 4599–4606, 2013. DOI: 10.1109/JSEN.2013.2272073
 
-6. Wu, L.; Gou, F.; Wu, S.-T.; Wang, Y. **SLEEPIR: Synchronized Low-Energy Electronically Chopped PIR Sensor for True Presence Detection**. *IEEE Sensors Letters*, v. 4, n. 3, pp. 1–4, 2020. DOI: 10.1109/LSENS.2020.2976801
+6. Han, D.; Lim, J. **Smart Home Energy Management System Using IEEE 802.15.4 and ZigBee**. *IEEE Transactions on Consumer Electronics*, v. 56, n. 3, p. 1403–1410, 2010. DOI: 10.1109/TCE.2010.5606276
 
-7. Chen, Z.; Yang, Y.; Jiang, C.; Hao, J.; Zhang, L. **Light Sensor Based Occupancy Estimation via Bayes Filter With Neural Networks**. *IEEE Transactions on Industrial Electronics*, v. 67, n. 7, p. 5787–5797, 2020. DOI: 10.1109/TIE.2019.2934028
+7. Wu, L.; Gou, F.; Wu, S.-T.; Wang, Y. **SLEEPIR: Synchronized Low-Energy Electronically Chopped PIR Sensor for True Presence Detection**. *IEEE Sensors Letters*, v. 4, n. 3, pp. 1–4, 2020. DOI: 10.1109/LSENS.2020.2976801
 
-8. Basu, C. et al. **Sensor-Based Predictive Modeling for Smart Lighting in Grid-Integrated Buildings**. *IEEE Sensors Journal*, v. 14, n. 12, p. 4216–4229, 2014. DOI: 10.1109/JSEN.2014.2352331
+8. Chen, Z.; Yang, Y.; Jiang, C.; Hao, J.; Zhang, L. **Light Sensor Based Occupancy Estimation via Bayes Filter With Neural Networks**. *IEEE Transactions on Industrial Electronics*, v. 67, n. 7, p. 5787–5797, 2020. DOI: 10.1109/TIE.2019.2934028
 
-9. Li, M.; Lin, H.-J. **Design and Implementation of Smart Home Control Systems Based on Wireless Sensor Networks and Power Line Communications**. *IEEE Transactions on Industrial Electronics*, v. 62, n. 7, p. 4430–4442, 2015. DOI: 10.1109/TIE.2014.2379586
+9. Basu, C. et al. **Sensor-Based Predictive Modeling for Smart Lighting in Grid-Integrated Buildings**. *IEEE Sensors Journal*, v. 14, n. 12, p. 4216–4229, 2014. DOI: 10.1109/JSEN.2014.2352331
 
-10. Shahzad, G.; Yang, H.; Ahmad, A. W.; Lee, C. **Energy-Efficient Intelligent Street Lighting System Using Traffic-Adaptive Control**. *IEEE Sensors Journal*, v. 16, n. 13, p. 5397–5405, 2016. DOI: 10.1109/JSEN.2016.2557345
+10. Li, M.; Lin, H.-J. **Design and Implementation of Smart Home Control Systems Based on Wireless Sensor Networks and Power Line Communications**. *IEEE Transactions on Industrial Electronics*, v. 62, n. 7, p. 4430–4442, 2015. DOI: 10.1109/TIE.2014.2379586
+
+11. Shahzad, G.; Yang, H.; Ahmad, A. W.; Lee, C. **Energy-Efficient Intelligent Street Lighting System Using Traffic-Adaptive Control**. *IEEE Sensors Journal*, v. 16, n. 13, p. 5397–5405, 2016. DOI: 10.1109/JSEN.2016.2557345
