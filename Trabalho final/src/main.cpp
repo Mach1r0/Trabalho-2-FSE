@@ -29,6 +29,7 @@ static constexpr uint8_t  PIN_LED_G  = 19;
 static constexpr uint8_t  PIN_LED_B  =  5;
 static constexpr uint8_t  PIN_BUTTON = 27;   // botão modo segurança (pull-up interno, ativo em LOW)
 static constexpr uint8_t  PIN_LDR    = 34;   // ADC1 canal 6
+static constexpr uint8_t  PIN_BUZZER = 32;
 
 // ---------------------------------------------------------------------------
 // Thresholds
@@ -150,6 +151,13 @@ static void atualizaLed() {
 }
 
 // ---------------------------------------------------------------------------
+// Buzzer — ativo somente em modo segurança com movimento detectado
+// ---------------------------------------------------------------------------
+static void atualizaBuzzer() {
+    digitalWrite(PIN_BUZZER, (modoSeguranca && movimentoAtivo) ? HIGH : LOW);
+}
+
+// ---------------------------------------------------------------------------
 // Setup
 // ---------------------------------------------------------------------------
 void setup() {
@@ -161,6 +169,8 @@ void setup() {
     pinMode(PIN_LED_B,  OUTPUT);
     pinMode(PIN_PIR,    INPUT_PULLDOWN);
     pinMode(PIN_BUTTON, INPUT_PULLUP);   // botão liga GND ao pino quando pressionado
+    pinMode(PIN_BUZZER, OUTPUT);
+    digitalWrite(PIN_BUZZER, LOW);
 
     // Inicializa BMP280 (endereço padrão 0x76; tente 0x77 se não encontrar)
     bmpDisponivel = bmp.begin(0x76);
@@ -212,6 +222,9 @@ void loop() {
 
     // --- 2. Atualiza LED ---
     atualizaLed();
+
+    // --- 2b. Atualiza Buzzer ---
+    atualizaBuzzer();
 
     // --- 3. Heartbeat no Serial (a cada 30 s) ---
     if (millis() - ultimoHeartbeatMs >= HEARTBEAT_MS) {

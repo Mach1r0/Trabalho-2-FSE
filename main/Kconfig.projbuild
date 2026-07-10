@@ -1,0 +1,29 @@
+menu "Hue Sensor Config"
+
+config WIFI_SSID
+    string "Wi-Fi SSID"
+    default "myssid"
+    help
+        SSID of the Wi-Fi network to connect.
+
+config WIFI_PASSWORD
+    string "Wi-Fi Password"
+    default "mypassword"
+    help
+        Password of the Wi-Fi network.
+
+config MQTT_BROKER_URI
+    string "MQTT Broker URI"
+    default "mqtt://test.mosquitto.org:1883"
+    help
+        URI of the MQTT broker, e.g. mqtt://test.mosquitto.org:1883
+
+config LUX_THRESHOLD
+    int "Luminosity threshold (ADC raw, 0-4095)"
+    default 2000
+    help
+        ADC raw value below which the environment is considered dark.
+        When motion is detected and LDR reads below this value, the
+        simulated light turns on (LED white).
+
+endmenu
